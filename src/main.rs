@@ -44,6 +44,16 @@ gpui::actions!(
     ]
 );
 
+#[cfg(target_os = "macos")]
+fn defer_active_window_action(cx: &mut App, action: impl FnOnce(&mut gpui::Window) + 'static) {
+    let Some(handle) = cx.active_window() else {
+        return;
+    };
+    cx.defer(move |cx| {
+        let _ = handle.update(cx, |_, window, _| action(window));
+    });
+}
+
 fn detect_display_hz(cx: &App) -> u32 {
     cx.primary_display()
         .and_then(|d| d.refresh_interval())
@@ -1150,24 +1160,16 @@ fn main() {
                 });
             });
             cx.on_action(move |_: &MinimizeActiveWindow, cx| {
-                if let Some(win) = cx.active_window() {
-                    let _ = win.update(cx, |_, window, _| window.minimize_window());
-                }
+                defer_active_window_action(cx, |window| window.minimize_window());
             });
             cx.on_action(move |_: &ZoomActiveWindow, cx| {
-                if let Some(win) = cx.active_window() {
-                    let _ = win.update(cx, |_, window, _| window.zoom_window());
-                }
+                defer_active_window_action(cx, |window| window.zoom_window());
             });
             cx.on_action(move |_: &ToggleActiveWindowFullScreen, cx| {
-                if let Some(win) = cx.active_window() {
-                    let _ = win.update(cx, |_, window, _| window.toggle_fullscreen());
-                }
+                defer_active_window_action(cx, |window| window.toggle_fullscreen());
             });
             cx.on_action(move |_: &CloseActiveWindow, cx| {
-                if let Some(win) = cx.active_window() {
-                    let _ = win.update(cx, |_, window, _| window.remove_window());
-                }
+                defer_active_window_action(cx, |window| window.remove_window());
             });
         }
 
