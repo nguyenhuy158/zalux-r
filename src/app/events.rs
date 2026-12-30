@@ -2400,6 +2400,8 @@ pub fn handle_chat_event(store: &Entity<AppStore>, payload: Value, cx: &mut App)
             }
         }
         "clear_unread" => {
+            #[cfg(target_os = "macos")]
+            crate::system::notification::dismiss_read_threads([tid.as_str()]);
             store.update(cx, |s, cx| {
                 let mut changed = s.clear_unread_mention(&tid);
                 for th in s.threads.iter_mut() {

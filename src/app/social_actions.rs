@@ -100,6 +100,8 @@ pub fn mark_all_notifications_read_now(store: Entity<AppStore>, cx: &mut App) {
         }
         let sess_gen = s.session_gen;
         let tids = collect_unread_visible_thread_ids(&s.threads, &s.notifications);
+        #[cfg(target_os = "macos")]
+        crate::system::notification::dismiss_read_threads(tids.iter().map(String::as_str));
         s.mark_all_notifs_read();
         let tid_set: HashSet<&str> = tids.iter().map(|tid| tid.as_str()).collect();
         for th in &mut s.threads {
