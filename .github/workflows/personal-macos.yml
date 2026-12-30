@@ -1,0 +1,42 @@
+name: Personal Apple Silicon binary
+on:
+  push:
+    branches: [build/macos-personal-160]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  binary:
+    if: github.repository == 'nguyenhuy158/zalux-r' && github.ref == 'refs/heads/build/macos-personal-160'
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      TARGET: aarch64-apple-darwin
+      BINARY: zalux-r
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_FAST_STRIP: 'symbols'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: stable
+          targets: ${{ env.TARGET }}
+      - name: Build and verify Apple Silicon executable
+        run: |
+          set -euo pipefail
+          cargo build --locked --profile fast --target "$TARGET" --bin "$BINARY"
+          cd "target/$TARGET/fast"
+          lipo -verify_arch arm64 "$BINARY"
+          otool -L "$BINARY"
+          shasum -a 256 "$BINARY"
+          tar -czf "$GITHUB_WORKSPACE/personal-arm64.tar.gz" "$BINARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: personal-arm64-${{ github.sha }}
+          path: personal-arm64.tar.gz
+          retention-days: 1
+          if-no-files-found: error
