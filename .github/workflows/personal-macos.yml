@@ -10,7 +10,7 @@ permissions:
 jobs:
   binary:
     if: github.repository == 'nguyenhuy158/zalux-r' && github.ref == 'refs/heads/build/macos-personal-160'
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 75
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
