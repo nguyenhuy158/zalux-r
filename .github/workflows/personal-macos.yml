@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           cargo build --locked --profile fast --target "$TARGET" --bin "$BINARY"
           cd "target/$TARGET/fast"
-          lipo -verify_arch arm64 "$BINARY"
+          lipo "$BINARY" -verify_arch arm64
           otool -L "$BINARY"
           shasum -a 256 "$BINARY"
           tar -czf "$GITHUB_WORKSPACE/personal-arm64.tar.gz" "$BINARY"
