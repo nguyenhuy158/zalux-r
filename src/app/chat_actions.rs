@@ -2287,6 +2287,8 @@ pub async fn reload_chat_async(store: Entity<AppStore>, tid: String, cx: &mut As
 }
 
 pub(crate) fn clear_unread_in_store(store: &mut AppStore, tid: &str) -> bool {
+    #[cfg(target_os = "macos")]
+    crate::system::notification::dismiss_read_threads([tid]);
     let mut changed = false;
     for t in store.threads.iter_mut() {
         if t.id == tid {
