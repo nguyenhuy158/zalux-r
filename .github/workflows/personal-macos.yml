@@ -10,12 +10,14 @@ permissions:
 jobs:
   binary:
     if: github.repository == 'nguyenhuy158/zalux-r' && github.ref == 'refs/heads/build/macos-personal-160'
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 75
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
       TARGET: aarch64-apple-darwin
       BINARY: zalux-r
+      CMAKE_OSX_ARCHITECTURES: arm64
+      CARGO_BUILD_JOBS: '3'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_FAST_STRIP: 'symbols'
     steps:
